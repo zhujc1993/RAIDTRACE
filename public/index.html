@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c0e10">
+  <title>战迹 · 团队战斗复盘</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./timeline.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 33 9v17l-15 9L3 26V10z" stroke="currentColor" stroke-width="2"/><path d="m8 22 5-12h5l-4 9h5l-4 8h-5l3-5zm12-12h6l2 4-7 13h-5l7-13h-5z" fill="currentColor"/></svg>
+      <span class="wordmark">战迹</span><span class="brand-en">RAID<span>TRACE</span></span>
+    </div>
+    <div class="mast-end">
+      <span class="source-pill"><i></i><span id="source">演示数据</span></span>
+      <button class="command" id="open-import"><i data-icon="import"></i>导入报告</button>
+    </div>
+  </header>
+  <main>
+    <div class="crumb"><span>复盘工作台</span><i data-icon="chevron"></i><span id="report-title">演示战报</span></div>
+    <section class="fight-head">
+      <div class="encounter">
+        <div class="title-row"><h1 id="encounter-name">战斗复盘</h1><span class="result" id="result"></span></div>
+        <div class="fight-facts"><span><i data-icon="flag"></i><b id="difficulty">战斗</b></span><span><i data-icon="users"></i><b id="roster-count">0 人</b></span><span><i data-icon="clock"></i><b id="duration">00:00</b></span></div>
+      </div>
+      <div class="pull-wrap"><span class="pull-label">战斗场次</span><div class="select-shell"><select id="pull" aria-label="选择战斗场次"></select><i data-icon="down"></i></div></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="pull-summary" class="notice" hidden>
+      <p>本场尚未下载事件数据。</p>
+      <a id="pull-wcl" class="command" target="_blank" rel="noopener noreferrer">查看本场 WCL 日志 ↗</a>
+      <a id="pull-reference" class="command" target="_blank" rel="noopener noreferrer">打开本场 Hexweaver 回放 ↗</a>
+    </section>
+    <div class="workspace" id="replay-workspace">
+      <section class="replay" aria-labelledby="replay-title">
+        <div class="panel-head">
+          <h2 id="replay-title"><i data-icon="crosshair"></i>战场回放</h2>
+          <div class="head-actions"><button id="reset-view" class="plain" title="重置地图视角" aria-label="重置地图视角"><i data-icon="reset"></i><span>重置视角</span></button><button id="fullscreen" class="icon-btn" title="全屏回放" aria-label="全屏回放"><i data-icon="expand"></i></button></div>
+        </div>
+        <div class="map-stage" id="stage">
+          <canvas id="map" aria-label="战斗位置回放，地图上的角色可点选"></canvas>
+          <div class="map-tag"><i></i><span id="map-time">00:00</span><span class="map-tag-rule"></span><span id="map-state">已暂停</span></div>
+          <div id="no-coords" class="map-message" hidden>这场战斗没有位置记录</div>
+          <button id="selected" class="selected" hidden title="清除角色选择"></button>
+        </div>
+        <div class="transport">
+          <div class="playback"><button id="play" class="play" title="播放（空格）" aria-label="播放"><i data-icon="play"></i></button><button id="back" class="icon-btn" title="后退 5 秒" aria-label="后退 5 秒"><i data-icon="back"></i></button><button id="forward" class="icon-btn" title="前进 5 秒" aria-label="前进 5 秒"><i data-icon="forward"></i></button><div class="time-read"><b id="current">00:00</b><span>/</span><span id="total">00:00</span></div></div>
+          <div class="select-shell speed"><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><i data-icon="down"></i></div>
+        </div>
+        <div class="map-options">
+          <div class="layer-switches" role="group" aria-label="回放图层">
+            <label><input type="checkbox" data-layer="names">玩家名称</label><label><input type="checkbox" data-layer="hp">生命值</label><label><input type="checkbox" data-layer="targets" checked>目标连线</label><label><input type="checkbox" data-layer="markers" checked>团队标记</label>
+            <label class="mirror-switch"><input type="checkbox" id="mirror">水平镜像</label>
+          </div>
+          <div class="symbol-key" aria-label="地图图例">
+            <span><i class="key-player"></i>玩家</span><span><i class="key-boss"></i>首领</span><span><i class="key-green"></i>绿色毒球</span><span><i class="key-purple"></i>紫色变异</span><span><i class="key-ghost"></i>幽灵</span><span title="青色虚线表示从玩家到首个观测落点的推算路径"><i class="key-fragment"></i>灵魂碎片</span><span><i class="key-shield"></i>护盾</span>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-head"><h3>战斗时间线</h3><div class="legend"><i class="mark amber"></i>机制<i class="mark red"></i>死亡</div></div>
+          <div class="scrubber" id="scrubber"><div id="activity" aria-hidden="true"></div><div id="pins" aria-hidden="true"></div><div id="cursor"></div><input id="seek" type="range" min="0" max="1" value="0" step=".1" aria-label="战斗时间线"></div>
+          <div id="ticks" class="ticks"></div>
+          <div id="mechanic-tracks"></div>
+        </div>
+      </section>
+      <section class="recap" aria-labelledby="recap-title">
+        <h2 id="recap-title"><i data-icon="flag"></i>本场摘要</h2>
+        <dl>
+          <div class="recap-group"><dt>第一个死亡</dt><dd id="first-death"></dd></div>
+          <div class="recap-group"><dt>首次机制问题<span>每项机制</span></dt><dd id="first-issues"></dd></div>
+          <div class="recap-group" id="outcome-group" hidden><dt>机制处理</dt><dd id="mechanic-outcomes"></dd></div>
+        </dl>
+      </section>
+      <aside class="review" aria-labelledby="review-title">
+        <section class="live-status" aria-labelledby="now-title">
+          <div class="panel-head"><h2 id="now-title"><i data-icon="clock"></i>现在</h2><time id="now-clock">00:00</time></div>
+          <table class="orb-counts"><thead><tr><th scope="col">毒球</th><th scope="col">地上</th><th scope="col">携带中</th><th scope="col">合计</th></tr></thead><tbody>
+            <tr><th scope="row" class="orb-green">绿色毒球</th><td id="green-ground">—</td><td id="green-carried">—</td><td id="green-total">—</td></tr>
+            <tr><th scope="row" class="orb-purple">紫色变异</th><td id="purple-ground">—</td><td id="purple-carried">—</td><td id="purple-total">—</td></tr>
+          </tbody></table>
+          <small class="now-bosses" id="orb-estimate" hidden></small>
+          <div class="next-sever"><span>下次撕裂</span><strong id="next-sever">—</strong></div>
+          <div class="now-bosses" id="now-bosses"></div>
+        </section>
+        <div class="panel-head"><h2 id="review-title"><i data-icon="activity"></i>发生了什么</h2><span id="analysis-count" class="panel-count"></span></div>
+        <div class="tabs" role="tablist" aria-label="分析视图"><button id="tab-overview" role="tab" aria-controls="analysis-body" aria-selected="true" data-tab="overview">事件总览</button><button id="tab-mechanics" role="tab" aria-controls="analysis-body" aria-selected="false" data-tab="mechanics">机制</button><button id="tab-deaths" role="tab" aria-controls="analysis-body" aria-selected="false" data-tab="deaths">死亡</button><button id="tab-players" role="tab" aria-controls="analysis-body" aria-selected="false" data-tab="players">成员</button></div>
+        <div class="metrics"><div><p><i class="mark amber"></i>机制事件</p><b id="mechanic-total">0</b></div><div><p><i class="mark red"></i>死亡次数</p><b id="death-total">0</b></div></div>
+        <div id="analysis-body" role="tabpanel" aria-labelledby="tab-overview"><div class="list-head"><h3 id="list-title">关键事件</h3><span id="list-count"></span><label id="follow-control"><input id="follow" type="checkbox" checked>跟随回放</label></div><div id="category-filter" class="select-shell" hidden><select id="category" aria-label="筛选机制类别"></select><i data-icon="down"></i></div><div id="entries"></div></div>
+        <section class="live-death"><h3>死亡分析</h3><button type="button" id="death-now" disabled>尚无死亡</button></section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="import-dialog">
+    <div class="dialog-head"><h2>导入战斗报告</h2><button id="close-dialog" class="icon-btn" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <form id="report-form"><label for="report-input">WCL 报告链接或报告代码</label><input id="report-input" type="text" placeholder="https://www.warcraftlogs.com/reports/…" autocomplete="off" spellcheck="false"><p id="api-state" class="hint"></p><button class="primary" id="fetch-report" type="submit"><i data-icon="link"></i>读取报告</button></form>
+    <details class="local-import" id="wcl-connection"><summary>连接 Warcraft Logs</summary>
+      <form id="connect-form" autocomplete="off">
+        <label>Client ID<input id="client-id" required maxlength="256" autocomplete="off" spellcheck="false"></label>
+        <label>Client Secret<input id="client-secret" type="password" required maxlength="512" autocomplete="off"></label>
+        <p class="hint">验证后保存在本机，供以后导入报告使用。</p>
+        <button class="primary" id="connect-wcl" type="submit">保存并连接</button>
+        <span id="connect-message" role="status"></span>
+      </form>
+    </details>
+    <div id="fight-picker" class="local-import" hidden><label for="report-fights">选择战斗场次</label><div class="select-shell"><select id="report-fights"></select></div></div>
+    <div class="local-import"><h3>本地报告</h3><p class="hint">选择包含战斗、角色和事件的 JSON 文件。</p><button class="command" id="pick-file"><i data-icon="file"></i>选择 JSON 文件</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    <p role="status" id="import-message" hidden></p><button id="restore-demo" class="demo-link">打开演示战斗</button>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

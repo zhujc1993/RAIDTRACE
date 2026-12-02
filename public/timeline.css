@@ -1,0 +1,12 @@
+#mechanic-tracks{margin-top:10px;border-top:1px solid var(--rule);padding-top:6px}
+.mt-line{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;min-height:22px;font-size:11px;color:var(--muted)}
+.mt-axis{height:20px;position:relative;background:linear-gradient(transparent 48%,#41454d 49%,#41454d 51%,transparent 52%)}
+.mt-pin{position:absolute;width:16px;height:20px;transform:translateX(-50%);top:0;background:transparent;border:0;padding:0;cursor:pointer}
+.mt-pin:before{content:"";display:block;width:7px;height:7px;margin:auto;border:1.5px solid var(--track-color);border-radius:2px;background:#17191d}
+.mt-impact:before,.mt-pin:hover:before,.mt-pin:focus-visible:before{background:var(--track-color)}
+.mt-pin:focus-visible{outline:1px solid var(--track-color)}
+.mt-line{min-height:18px;grid-template-columns:72px minmax(0,1fr)}
+.mt-axis,.mt-pin{height:17px}
+.mt-axis{background:linear-gradient(transparent 46%,#483c55 47%,#483c55 53%,transparent 54%)}
+.mt-pin:before{background:#1d1825}
+@media(max-width:730px){.mt-line{grid-template-columns:61px minmax(0,1fr);font-size:10px}}
